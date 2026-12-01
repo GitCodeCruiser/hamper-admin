@@ -34,7 +34,7 @@ const metaDescriptionPlaceholder = 'Enter meta description (150-160 characters r
 const metaKeywordsLabel = 'Meta Keywords';
 const metaKeywordsPlaceholder = 'Enter meta keywords';
 const canonicalUrlLabel = 'Canonical URL';
-const canonicalUrlPlaceholder = "Leave blank to use this page's own address";
+const canonicalUrlPlaceholder = 'https://example.com/page';
 const ogTitleLabel = 'OG Title';
 const ogTitlePlaceholder = 'Enter Open Graph title';
 const ogDescriptionLabel = 'OG Description';
@@ -81,7 +81,7 @@ const AircraftOptionsAddForm = () => {
       optionalCallback: () => {
         router.replace(PAGE_ROUTE.dashboard.aircraftOptions.list);
       },
-      errorCallback: () => { },
+      errorCallback: () => {},
     });
 
   const handleSelectDefaultThumbnail = async (url: string) => {
@@ -129,7 +129,7 @@ const AircraftOptionsAddForm = () => {
     formData.append('metaTitle', data?.metaTitle);
     formData.append('metaDescription', data?.metaDescription);
     formData.append('metaKeywords', data?.metaKeywords);
-    formData.append('canonicalTag', data?.canonicalTag || '');
+    formData.append('canonicalTag', data?.canonicalTag);
     formData.append('openGraphTitle', data?.openGraphTitle);
     formData.append('openGraphDescription', data?.openGraphDescription);
     formData.append('structuredData', data?.structuredData);
@@ -296,7 +296,7 @@ const AircraftOptionsAddForm = () => {
                     thumbnailImage instanceof File
                       ? thumbnailImage.name === thumb.url.split('/').pop()
                       : typeof thumbnailImage === 'string' &&
-                      (thumbnailImage.includes(thumb.url) || thumb.url.includes(thumbnailImage));
+                        (thumbnailImage.includes(thumb.url) || thumb.url.includes(thumbnailImage));
 
                   return (
                     <Box
@@ -434,7 +434,7 @@ const AircraftOptionsAddForm = () => {
 
       {/* Canonical URL */}
       <Grid size={{ xs: 12 }}>
-        <InputLabel sx={{ color: '#FFFFFF' }}>Canonical URL (Leave blank to use this page\'s own address)</InputLabel>
+        <InputLabel sx={{ color: '#FFFFFF' }}>Canonical URL*</InputLabel>
         <Controller
           control={form.control}
           name="canonicalTag"
@@ -563,7 +563,7 @@ const AircraftOptionsAddForm = () => {
                     seoOgImage instanceof File
                       ? seoOgImage.name === og.url.split('/').pop()
                       : typeof seoOgImage === 'string' &&
-                      (seoOgImage.includes(og.url) || og.url.includes(seoOgImage));
+                        (seoOgImage.includes(og.url) || og.url.includes(seoOgImage));
 
                   return (
                     <Box

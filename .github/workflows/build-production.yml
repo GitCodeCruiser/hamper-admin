@@ -1,0 +1,162 @@
+# Build for PRODUCTION (identical file in all 4 repos; the app is detected from the repo name).
+#
+# BUILD ONLY. This workflow does NOT deploy and cannot: its AWS role (hoganijets-prod-github-build)
+# has no ECS access. It builds the image from the production commit and pushes it to the prod ECR
+# repo as prod-<sha7>. Live keeps running its pinned image until someone deploys a new task definition.
+#
+# Triggers:
+#   - push/merge to `production`
+#   - Actions > "Build for production" > Run workflow (production branch only; AWS refuses other refs)
+#
+# Safety checks before anything is pushed:
+#   - frontends are built WITHOUT any build cache (a cached staging build could otherwise be reused,
+#     because BuildKit secret contents are not part of the cache key)
+#   - the built frontend must not contain any "staging" host, and must contain the live API URL
+
+name: Build for production
+
+on:
+  push:
+    branches: [production]
+  workflow_dispatch:
+
+concurrency:
+  group: prod-build-${{ github.repository }}
+  cancel-in-progress: false
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+  AWS_ROLE: arn:aws:iam::109070043288:role/hoganijets-prod-github-build
+  ECR_REGISTRY: 109070043288.dkr.ecr.us-east-1.amazonaws.com
+  LIVE_API_URL: https://api.hoganijets.com
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/production'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Detect app from repo name
+        id: app
+        run: |
+          case "${GITHUB_REPOSITORY##*/}" in
+            hogani-jets-backend)      echo "svc=api"   >> "$GITHUB_OUTPUT"; echo "buildenv=no"  >> "$GITHUB_OUTPUT" ;;
+            hogani-jets-frontend)     echo "svc=ui"    >> "$GITHUB_OUTPUT"; echo "buildenv=yes" >> "$GITHUB_OUTPUT" ;;
+            hogani-jets-admin)        echo "svc=admin" >> "$GITHUB_OUTPUT"; echo "buildenv=yes" >> "$GITHUB_OUTPUT" ;;
+            hogani-jets-sales-portal) echo "svc=sales" >> "$GITHUB_OUTPUT"; echo "buildenv=yes" >> "$GITHUB_OUTPUT" ;;
+            *) echo "Unknown repo ${GITHUB_REPOSITORY}"; exit 1 ;;
+          esac
+
+      - name: Compute image tag (prod-<sha7>)
+        id: tag
+        run: |
+          echo "tag=prod-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          echo "repo=hoganijets-production-new-${{ steps.app.outputs.svc }}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+
+      - name: Free disk space on the runner (the website image is large)
+        run: |
+          echo "Before:"; df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/share/boost /opt/hostedtoolcache || true
+          sudo docker image prune -af >/dev/null 2>&1 || true
+          echo "After:"; df -h /
+
+      - name: AWS login (OIDC, prod BUILD role, no ECS access)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_ROLE }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: ECR login
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Stop if this commit was already built
+        id: exists
+        run: |
+          if aws ecr describe-images --repository-name "${{ steps.tag.outputs.repo }}" --image-ids imageTag="${{ steps.tag.outputs.tag }}" >/dev/null 2>&1; then
+            echo "found=yes" >> "$GITHUB_OUTPUT"; echo "Image ${{ steps.tag.outputs.tag }} already exists, nothing to do."
+          else
+            echo "found=no" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Write frontend build settings (BuildKit secret, never in the image)
+        if: steps.exists.outputs.found == 'no' && steps.app.outputs.buildenv == 'yes'
+        env:
+          BUILD_ENV: ${{ secrets.PROD_BUILD_ENV }}
+        run: |
+          if [ -z "$BUILD_ENV" ]; then echo "Repository secret PROD_BUILD_ENV is missing"; exit 1; fi
+          umask 077
+          printf '%s\n' "$BUILD_ENV" > "$RUNNER_TEMP/build.env"
+          echo "build.env lines: $(grep -c '=' "$RUNNER_TEMP/build.env")"
+          if grep -qi 'staging' "$RUNNER_TEMP/build.env"; then echo "PROD_BUILD_ENV mentions 'staging', refusing to build"; exit 1; fi
+
+      - uses: docker/setup-buildx-action@v3
+        if: steps.exists.outputs.found == 'no'
+
+      - name: Build (backend, no cache)
+        if: steps.exists.outputs.found == 'no' && steps.app.outputs.buildenv == 'no'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          push: false
+          no-cache: true
+          provenance: false
+          tags: ${{ env.ECR_REGISTRY }}/${{ steps.tag.outputs.repo }}:${{ steps.tag.outputs.tag }}
+
+      - name: Build (frontend, no cache)
+        if: steps.exists.outputs.found == 'no' && steps.app.outputs.buildenv == 'yes'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          push: false
+          no-cache: true
+          provenance: false
+          secret-files: |
+            buildenv=${{ runner.temp }}/build.env
+          tags: ${{ env.ECR_REGISTRY }}/${{ steps.tag.outputs.repo }}:${{ steps.tag.outputs.tag }}
+
+      - name: Remove build settings file
+        if: always()
+        run: rm -f "$RUNNER_TEMP/build.env"
+
+      - name: Check the built frontend points at LIVE, not staging
+        if: steps.exists.outputs.found == 'no' && steps.app.outputs.buildenv == 'yes'
+        run: |
+          IMG="${{ env.ECR_REGISTRY }}/${{ steps.tag.outputs.repo }}:${{ steps.tag.outputs.tag }}"
+          docker run --rm --entrypoint sh "$IMG" -c '
+            set -e
+            if [ ! -f .next/required-server-files.json ]; then echo "no .next build found"; exit 1; fi
+            if grep -rIl "staging\.hoganijets\.com\|api-staging" .next public next.config.* 2>/dev/null | head -5 | grep -q .; then
+              echo "FOUND staging hosts in the build:"; grep -rIl "staging\.hoganijets\.com\|api-staging" .next public next.config.* | head -5; exit 1
+            fi
+            if [ -f .env ] || ls .env.* >/dev/null 2>&1; then echo "an .env file ended up in the image"; exit 1; fi
+            grep -q "$0" .next/required-server-files.json || { echo "live API URL not found in the build settings"; exit 1; }
+            echo "OK: no staging hosts, no .env files, live API URL present"
+          ' "${{ env.LIVE_API_URL }}"
+
+      - name: Push to prod ECR (new tag only, live is not changed)
+        if: steps.exists.outputs.found == 'no'
+        run: |
+          IMG="${{ env.ECR_REGISTRY }}/${{ steps.tag.outputs.repo }}:${{ steps.tag.outputs.tag }}"
+          docker push "$IMG"
+          DIGEST=$(aws ecr describe-images --repository-name "${{ steps.tag.outputs.repo }}" --image-ids imageTag="${{ steps.tag.outputs.tag }}" --query "imageDetails[0].imageDigest" --output text)
+          echo "DIGEST=$DIGEST" >> "$GITHUB_ENV"
+          echo "Pushed $IMG ($DIGEST)"
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Production build: ${{ steps.app.outputs.svc }} (NOT deployed)"
+            echo "- commit: \`${GITHUB_SHA::7}\`"
+            echo "- image: \`${{ steps.tag.outputs.repo }}:${{ steps.tag.outputs.tag }}\`"
+            echo "- digest: \`${DIGEST:-already existed / not pushed}\`"
+            echo "- Live is unchanged. Deploying is a separate, manual step."
+          } >> "$GITHUB_STEP_SUMMARY"

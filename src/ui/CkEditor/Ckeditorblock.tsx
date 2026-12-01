@@ -637,7 +637,8 @@ const CKEditorBlock = ({
         },
 
         fontFamily: {
-          options: ['default', 'Lato, sans-serif', 'Cormorant, serif', 'sans-serif'],
+          // options: ['default', 'Cormorant', 'Google Sans', 'sans-serif'],
+          options: ['default', 'Cormorant', 'Lato', 'sans-serif'],
           supportAllValues: false,
         },
 

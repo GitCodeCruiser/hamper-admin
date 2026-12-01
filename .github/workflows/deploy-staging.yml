@@ -1,0 +1,159 @@
+# Deploy to STAGING (identical file in all 4 repos; the app is detected from the repo name).
+#
+# Triggers:
+#   - push to `staging`          -> build + deploy to the STAGING slot (staging.hoganijets.com)
+#   - push to `staging-1`        -> build + deploy to the STAGING-1 slot (staging-1.hoganijets.com)
+#   - push a tag `v*`            -> build + deploy that tag to staging
+#   - Actions > "Deploy to staging" > Run workflow, pick a branch/tag
+#     (e.g. feature/x for a temporary swap).
+#
+# AWS access: OIDC role hoganijets-staging-github-deploy (no stored keys). AWS only lets this repo
+# assume it from: refs/heads/staging, refs/heads/feature/*, refs/tags/v*. It can only push to the
+# hoganijets-staging-* ECR repos and run deploy.sh on the staging server. It cannot touch production.
+
+name: Deploy to staging
+
+on:
+  push:
+    branches: [staging, staging-1]
+    tags: ["v*"]
+  workflow_dispatch:
+
+concurrency:
+  group: staging-${{ github.repository }}-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+  AWS_ROLE: arn:aws:iam::109070043288:role/hoganijets-staging-github-deploy
+  ECR_REGISTRY: 109070043288.dkr.ecr.us-east-1.amazonaws.com
+  STAGING_INSTANCE: i-0e343ae106a92445f
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Detect app from repo name
+        id: app
+        run: |
+          case "${GITHUB_REPOSITORY##*/}" in
+            hogani-jets-backend)      echo "svc=api"   >> "$GITHUB_OUTPUT"; echo "buildenv=no"  >> "$GITHUB_OUTPUT" ;;
+            hogani-jets-frontend)     echo "svc=ui"    >> "$GITHUB_OUTPUT"; echo "buildenv=yes" >> "$GITHUB_OUTPUT" ;;
+            hogani-jets-admin)        echo "svc=admin" >> "$GITHUB_OUTPUT"; echo "buildenv=yes" >> "$GITHUB_OUTPUT" ;;
+            hogani-jets-sales-portal) echo "svc=sales" >> "$GITHUB_OUTPUT"; echo "buildenv=yes" >> "$GITHUB_OUTPUT" ;;
+            *) echo "Unknown repo ${GITHUB_REPOSITORY}"; exit 1 ;;
+          esac
+
+      - name: Pick slot (staging-1 branch -> slot 1, everything else -> staging)
+        id: slot
+        run: |
+          if [ "${GITHUB_REF_NAME}" = "staging-1" ]; then
+            echo "suffix=1" >> "$GITHUB_OUTPUT"; echo "host=-1" >> "$GITHUB_OUTPUT"
+          else
+            echo "suffix=" >> "$GITHUB_OUTPUT"; echo "host=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Compute image tag (<ref>-<sha7>, unique per commit)
+        id: tag
+        run: |
+          ref_slug=$(echo "${GITHUB_REF_NAME}" | tr '[:upper:]' '[:lower:]' | sed -E 's#[^a-z0-9._-]+#-#g; s#^-+##; s#-+$##' | cut -c1-80)
+          sha7=${GITHUB_SHA::7}
+          echo "tag=${ref_slug}-${sha7}" >> "$GITHUB_OUTPUT"
+          echo "ref=$(echo "${GITHUB_REF_NAME}" | sed -E 's#[^A-Za-z0-9._/-]+#-#g' | cut -c1-200)" >> "$GITHUB_OUTPUT"
+          echo "repo=hoganijets-staging-${{ steps.app.outputs.svc }}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+
+      - name: AWS login (OIDC, staging role)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_ROLE }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: ECR login
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Skip build if this exact commit was already built
+        id: exists
+        run: |
+          if aws ecr describe-images --repository-name "${{ steps.tag.outputs.repo }}" --image-ids imageTag="${{ steps.tag.outputs.tag }}" >/dev/null 2>&1; then
+            echo "found=yes" >> "$GITHUB_OUTPUT"; echo "Image already exists, skipping build."
+          else
+            echo "found=no" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Write frontend build settings (BuildKit secret, never in the image)
+        if: steps.exists.outputs.found == 'no' && steps.app.outputs.buildenv == 'yes'
+        env:
+          BUILD_ENV: ${{ github.ref_name == 'staging-1' && secrets.STAGING1_BUILD_ENV || secrets.STAGING_BUILD_ENV }}
+        run: |
+          if [ -z "$BUILD_ENV" ]; then echo "Repository secret STAGING_BUILD_ENV / STAGING1_BUILD_ENV (for staging-1) is missing"; exit 1; fi
+          umask 077
+          printf '%s\n' "$BUILD_ENV" > "$RUNNER_TEMP/build.env"
+          echo "build.env lines: $(grep -c '=' "$RUNNER_TEMP/build.env")"
+
+      - uses: docker/setup-buildx-action@v3
+        if: steps.exists.outputs.found == 'no'
+
+      - name: Build and push (backend)
+        if: steps.exists.outputs.found == 'no' && steps.app.outputs.buildenv == 'no'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          provenance: false
+          tags: ${{ env.ECR_REGISTRY }}/${{ steps.tag.outputs.repo }}:${{ steps.tag.outputs.tag }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build and push (frontend)
+        if: steps.exists.outputs.found == 'no' && steps.app.outputs.buildenv == 'yes'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          provenance: false
+          secret-files: |
+            buildenv=${{ runner.temp }}/build.env
+          tags: ${{ env.ECR_REGISTRY }}/${{ steps.tag.outputs.repo }}:${{ steps.tag.outputs.tag }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Remove build settings file
+        if: always()
+        run: rm -f "$RUNNER_TEMP/build.env"
+
+      - name: Deploy on staging server (SSM -> deploy.sh)
+        run: |
+          CMD="/opt/hogani-staging/deploy.sh ${{ steps.app.outputs.svc }}${{ steps.slot.outputs.suffix }} ${{ steps.tag.outputs.tag }} ${{ steps.tag.outputs.ref }}"
+          jq -n --arg c "$CMD" '{commands:[$c]}' > "$RUNNER_TEMP/ssm.json"
+          CID=$(aws ssm send-command --instance-ids "$STAGING_INSTANCE" --document-name AWS-RunShellScript \
+                --comment "deploy ${{ steps.app.outputs.svc }}${{ steps.slot.outputs.suffix }} ${{ steps.tag.outputs.tag }}" \
+                --parameters "file://$RUNNER_TEMP/ssm.json" --timeout-seconds 900 \
+                --query "Command.CommandId" --output text)
+          echo "SSM command: $CID"
+          for i in $(seq 1 120); do
+            sleep 5
+            STATUS=$(aws ssm get-command-invocation --command-id "$CID" --instance-id "$STAGING_INSTANCE" --query Status --output text 2>/dev/null || echo Pending)
+            case "$STATUS" in Pending|InProgress|Delayed) continue ;; *) break ;; esac
+          done
+          aws ssm get-command-invocation --command-id "$CID" --instance-id "$STAGING_INSTANCE" --query StandardOutputContent --output text
+          ERR=$(aws ssm get-command-invocation --command-id "$CID" --instance-id "$STAGING_INSTANCE" --query StandardErrorContent --output text)
+          if [ -n "$ERR" ] && [ "$ERR" != "None" ]; then echo "--- stderr ---"; echo "$ERR"; fi
+          echo "Final status: $STATUS"
+          [ "$STATUS" = "Success" ]
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Staging deploy: ${{ steps.app.outputs.svc }}${{ steps.slot.outputs.suffix }}"
+            echo "- ref: \`${{ steps.tag.outputs.ref }}\`"
+            echo "- image: \`${{ steps.tag.outputs.repo }}:${{ steps.tag.outputs.tag }}\`"
+            echo "- https://$( [ "${{ steps.app.outputs.svc }}" = "ui" ] && echo staging || echo "${{ steps.app.outputs.svc }}-staging" )${{ steps.slot.outputs.host }}.hoganijets.com"
+          } >> "$GITHUB_STEP_SUMMARY"
