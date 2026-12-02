@@ -123,7 +123,7 @@ const CityListDeletedMain = () => {
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
                     }}
-                  >{`${toProperCase(row?.slug, regex.removeHyphen) ?? '-'}, ${replacePattern(row?.country?.name) ?? '-'}`}</TableCell>
+                  >{`${row?.city?.name || toProperCase(row?.slug, regex.removeHyphen) || '-'}, ${replacePattern(row?.country?.name) ?? '-'}`}</TableCell>
                   <TableCell>
                     <Box
                       className="status-chip"

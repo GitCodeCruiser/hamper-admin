@@ -146,7 +146,7 @@ const CityListMain = () => {
                       wordBreak: 'break-word',
                       minWidth: 200,
                     }}
-                  >{`${toProperCase(row?.slug, regex.removeHyphen) ?? '-'}, ${replacePattern(row?.country?.name) ?? '-'}`}</TableCell>
+                  >{`${row?.city?.name || toProperCase(row?.slug, regex.removeHyphen) || '-'}, ${replacePattern(row?.country?.name) ?? '-'}`}</TableCell>
                   <TableCell>
                     <Box
                       className="status-chip"
