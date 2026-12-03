@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 
-import TestimonialEditForm from '../../components/testimonial/TestimonialEditForm';
+import TestimonialForm from '../../components/testimonial/TestimonialForm';
 
 import ErrorBoundary from '@/@core/components/error/ErrorBoundary';
 import PageLoader from '@/@core/components/others/PageLoader';
@@ -19,7 +19,7 @@ export default function TestimonialPageEdit({ testimonialId }: { testimonialId: 
               backgroundColor: '#6b0f1aeb',
             }}
           >
-            <TestimonialEditForm testimonialId={testimonialId} />
+            <TestimonialForm testimonialId={testimonialId} />
           </CommonCardBox>
         </Suspense>
       </ErrorBoundary>

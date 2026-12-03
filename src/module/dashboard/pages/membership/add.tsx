@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 
-import MembershipAddForm from '../../components/membership-flow/MembershipAddForm';
+import MembershipForm from '../../components/membership-flow/MembershipForm';
 
 import ErrorBoundary from '@/@core/components/error/ErrorBoundary';
 import PageLoader from '@/@core/components/others/PageLoader';
@@ -19,7 +19,7 @@ export default function MembershipPageAdd() {
               backgroundColor: '#6b0f1aeb',
             }}
           >
-            <MembershipAddForm />
+            <MembershipForm />
           </CommonCardBox>
         </Suspense>
       </ErrorBoundary>

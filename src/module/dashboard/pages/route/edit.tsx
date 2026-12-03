@@ -3,7 +3,7 @@
 import { useParams } from 'next/navigation';
 import { Suspense } from 'react';
 
-import RouteEditForm from '../../components/route/RouteEditForm';
+import RouteForm from '../../components/route/RouteForm';
 
 import ErrorBoundary from '@/@core/components/error/ErrorBoundary';
 import PageLoader from '@/@core/components/others/PageLoader';
@@ -22,7 +22,7 @@ export default function RoutePageEdit() {
               backgroundColor: '#6b0f1aeb',
             }}
           >
-            <RouteEditForm routeId={routeId as string} />
+            <RouteForm routeId={routeId as string} />
           </CommonCardBox>
         </Suspense>
       </ErrorBoundary>

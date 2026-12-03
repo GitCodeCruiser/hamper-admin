@@ -37,8 +37,7 @@ const storySchema = () => {
     description: zod.string().trim().min(1, { message: 'Description is required' }),
     image: zod
       .union([zod.string(), zod.instanceof(File)], {
-        required_error: 'Image is required',
-        invalid_type_error: 'Image is required',
+        error: (issue) => (issue.input === undefined ? 'Image is required' : 'Image is required'),
       })
       .refine((value) => value !== null && value !== undefined && value !== '', {
         message: 'Image is required',

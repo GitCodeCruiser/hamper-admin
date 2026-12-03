@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 
-import CityEditForm from '../../components/city/CityEditForm';
+import CityForm from '../../components/city/CityForm';
 
 import ErrorBoundary from '@/@core/components/error/ErrorBoundary';
 import PageLoader from '@/@core/components/others/PageLoader';
@@ -19,7 +19,7 @@ export default function CityPageEdit({ destinationsId }: { destinationsId: strin
               backgroundColor: '#6b0f1aeb',
             }}
           >
-            <CityEditForm slug="city" destinationsId={destinationsId} />
+            <CityForm slug="city" destinationsId={destinationsId} />
           </CommonCardBox>
         </Suspense>
       </ErrorBoundary>

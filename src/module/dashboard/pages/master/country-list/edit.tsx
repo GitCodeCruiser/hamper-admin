@@ -5,7 +5,7 @@ import { Suspense } from 'react';
 import ErrorBoundary from '@/@core/components/error/ErrorBoundary';
 import PageLoader from '@/@core/components/others/PageLoader';
 import CommonCardBox from '@/components/SIngleComponent/CommonCardBox';
-import CountryListEditForm from '@/module/dashboard/components/master/country-list/CountryListEditForm';
+import CountryListForm from '@/module/dashboard/components/master/country-list/CountryListForm';
 import { DashboardHome } from '@/styles/StyledComponents/DashboardStyled/DashboardHomeStyled';
 
 export default function CountryListPageEdit({ countryListId }: { countryListId: string }) {
@@ -18,7 +18,7 @@ export default function CountryListPageEdit({ countryListId }: { countryListId: 
               backgroundColor: '#6b0f1aeb',
             }}
           >
-            <CountryListEditForm countryListId={countryListId} />
+            <CountryListForm countryListId={countryListId} />
           </CommonCardBox>
         </Suspense>
       </ErrorBoundary>

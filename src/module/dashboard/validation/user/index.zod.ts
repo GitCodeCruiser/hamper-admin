@@ -10,8 +10,8 @@ export const userAddSchema = () => {
     fullName: zod.string().trim().min(1, { message: 'Full name is required' }),
     email: zod
       .string({
-        required_error: 'Email address is required',
-        invalid_type_error: 'Email address is required',
+        error: (issue) =>
+          issue.input === undefined ? 'Email address is required' : 'Email address is required',
       })
       .trim()
       .toLowerCase()
@@ -67,8 +67,8 @@ export const userEditSchema = () => {
     fullName: zod.string().trim().min(1, { message: 'Full name is required' }),
     email: zod
       .string({
-        required_error: 'Email address is required',
-        invalid_type_error: 'Email address is required',
+        error: (issue) =>
+          issue.input === undefined ? 'Email address is required' : 'Email address is required',
       })
       .trim()
       .toLowerCase()

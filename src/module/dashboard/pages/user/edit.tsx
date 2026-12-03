@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 
-import UserEditForm from '../../components/user/UserEditForm';
+import UserForm from '../../components/user/UserForm';
 
 import ErrorBoundary from '@/@core/components/error/ErrorBoundary';
 import PageLoader from '@/@core/components/others/PageLoader';
@@ -19,7 +19,7 @@ export default function UserPageEdit({ userId }: { userId: string }) {
               backgroundColor: '#6b0f1aeb',
             }}
           >
-            <UserEditForm userId={userId} />
+            <UserForm userId={userId} />
           </CommonCardBox>
         </Suspense>
       </ErrorBoundary>

@@ -10,8 +10,8 @@ export const salesPersonAddSchema = () => {
     fullName: zod.string().trim().min(1, { message: 'Full name is required' }),
     email: zod
       .string({
-        required_error: 'Email address is required',
-        invalid_type_error: 'Email address is required',
+        error: (issue) =>
+          issue.input === undefined ? 'Email address is required' : 'Email address is required',
       })
       .trim()
       .toLowerCase()
@@ -28,8 +28,8 @@ export const salesPersonAddSchema = () => {
       .regex(regex.phone, validationText?.error?.phone),
     imageFile: zod
       .union([zod.string(), zod.instanceof(File)], {
-        required_error: 'Profile image is required',
-        invalid_type_error: 'Profile image is required',
+        error: (issue) =>
+          issue.input === undefined ? 'Profile image is required' : 'Profile image is required',
       })
 
       // .preprocess(
@@ -63,8 +63,8 @@ export const salesPersonEditSchema = () => {
     fullName: zod.string().trim().min(1, { message: 'Full name is required' }),
     email: zod
       .string({
-        required_error: 'Email address is required',
-        invalid_type_error: 'Email address is required',
+        error: (issue) =>
+          issue.input === undefined ? 'Email address is required' : 'Email address is required',
       })
       .trim()
       .toLowerCase()
@@ -82,8 +82,8 @@ export const salesPersonEditSchema = () => {
 
     imageFile: zod
       .union([zod.string(), zod.instanceof(File)], {
-        required_error: 'Profile image is required',
-        invalid_type_error: 'Profile image is required',
+        error: (issue) =>
+          issue.input === undefined ? 'Profile image is required' : 'Profile image is required',
       })
 
       // .preprocess(

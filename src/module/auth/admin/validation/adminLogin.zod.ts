@@ -8,8 +8,8 @@ export const adminLoginSchema = () => {
   return zod.object({
     email: zod
       .string({
-        required_error: 'Email address is required',
-        invalid_type_error: 'Email address is required',
+        error: (issue) =>
+          issue.input === undefined ? 'Email address is required' : 'Email address is required',
       })
       .trim()
       .toLowerCase()
@@ -21,8 +21,8 @@ export const adminLoginSchema = () => {
 
     password: zod
       .string({
-        required_error: 'Password is required',
-        invalid_type_error: 'Password is required',
+        error: (issue) =>
+          issue.input === undefined ? 'Password is required' : 'Password is required',
       })
       .min(1, { message: 'Password is required' }),
   });

@@ -525,7 +525,7 @@ const RegionListForm = ({ regionListId }: TRegionListFormProps) => {
         <GroupHeading>URL Management</GroupHeading>
       </Grid>
       <Grid size={{ xs: 12 }}>
-        <InputLabel sx={labelSx}>Canonical URL</InputLabel>
+        <InputLabel sx={labelSx}>Canonical URL (Leave blank to use this page&apos;s own address)</InputLabel>
         {textField('canonicalTag', 'Canonical URL', 'https://example.com/page')}
       </Grid>
 

@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 
-import RouteAddForm from '../../components/route/RouteAddForm';
+import RouteForm from '../../components/route/RouteForm';
 
 import ErrorBoundary from '@/@core/components/error/ErrorBoundary';
 import PageLoader from '@/@core/components/others/PageLoader';
@@ -19,7 +19,7 @@ export default function RoutePageAdd() {
               backgroundColor: '#6b0f1aeb',
             }}
           >
-            <RouteAddForm />
+            <RouteForm />
           </CommonCardBox>
         </Suspense>
       </ErrorBoundary>

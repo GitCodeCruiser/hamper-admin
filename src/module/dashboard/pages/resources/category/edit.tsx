@@ -5,7 +5,7 @@ import { Suspense } from 'react';
 import ErrorBoundary from '@/@core/components/error/ErrorBoundary';
 import PageLoader from '@/@core/components/others/PageLoader';
 import CommonCardBox from '@/components/SIngleComponent/CommonCardBox';
-import ResourcesCatEditForm from '@/module/dashboard/components/resources/ResourcesCatEditForm';
+import ResourcesCatForm from '@/module/dashboard/components/resources/ResourcesCatForm';
 import { DashboardHome } from '@/styles/StyledComponents/DashboardStyled/DashboardHomeStyled';
 
 export default function ResourcesCategoryEditPage({
@@ -22,7 +22,7 @@ export default function ResourcesCategoryEditPage({
               backgroundColor: '#6b0f1aeb',
             }}
           >
-            <ResourcesCatEditForm slug="resources" resourcesCatId={resourcesCatId} />
+            <ResourcesCatForm slug="resources" resourcesCatId={resourcesCatId} />
           </CommonCardBox>
         </Suspense>
       </ErrorBoundary>

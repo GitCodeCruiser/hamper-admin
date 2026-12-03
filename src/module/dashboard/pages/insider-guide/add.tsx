@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 
-import InsiderGuideAddForm from '../../components/insider-guide/InsiderGuideAddForm';
+import InsiderGuideForm from '../../components/insider-guide/InsiderGuideForm';
 
 import ErrorBoundary from '@/@core/components/error/ErrorBoundary';
 import PageLoader from '@/@core/components/others/PageLoader';
@@ -19,7 +19,7 @@ export default function InsiderGuidePageAdd() {
               backgroundColor: '#6b0f1aeb',
             }}
           >
-            <InsiderGuideAddForm slug="blog" />
+            <InsiderGuideForm slug="blog" />
           </CommonCardBox>
         </Suspense>
       </ErrorBoundary>

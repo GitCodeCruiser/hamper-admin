@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 
-import MembershipEditForm from '../../components/membership-flow/MembershipEditForm';
+import MembershipForm from '../../components/membership-flow/MembershipForm';
 
 import ErrorBoundary from '@/@core/components/error/ErrorBoundary';
 import PageLoader from '@/@core/components/others/PageLoader';
@@ -23,7 +23,7 @@ export default function MembershipPageEdit({ membershipId }: Readonly<TMembershi
               backgroundColor: '#6b0f1aeb',
             }}
           >
-            <MembershipEditForm membershipId={membershipId} />
+            <MembershipForm membershipId={membershipId} />
           </CommonCardBox>
         </Suspense>
       </ErrorBoundary>

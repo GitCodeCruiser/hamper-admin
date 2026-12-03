@@ -16,8 +16,8 @@ const numberFieldSchema = (label: string) =>
     },
     zod
       .number({
-        required_error: `${label} is required`,
-        invalid_type_error: `${label} must be a number`,
+        error: (issue) =>
+          issue.input === undefined ? `${label} is required` : `${label} must be a number`,
       })
       .min(0.01, { message: `${label} must be greater than 0` }),
   );

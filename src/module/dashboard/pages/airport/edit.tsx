@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 
-import AirportEditForm from '../../components/airport/AirportEditForm';
+import AirportForm from '../../components/airport/AirportForm';
 
 import ErrorBoundary from '@/@core/components/error/ErrorBoundary';
 import PageLoader from '@/@core/components/others/PageLoader';
@@ -19,7 +19,7 @@ export default function AirportPageEdit({ airportId }: { airportId: string }) {
               backgroundColor: '#6b0f1aeb',
             }}
           >
-            <AirportEditForm slug="airport" airportId={airportId} />
+            <AirportForm slug="airport" airportId={airportId} />
           </CommonCardBox>
         </Suspense>
       </ErrorBoundary>

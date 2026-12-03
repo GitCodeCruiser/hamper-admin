@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 
-import TestimonialAddForm from '../../components/testimonial/TestimonialAddForm';
+import TestimonialForm from '../../components/testimonial/TestimonialForm';
 
 import ErrorBoundary from '@/@core/components/error/ErrorBoundary';
 import PageLoader from '@/@core/components/others/PageLoader';
@@ -20,7 +20,7 @@ export default function TestimonialPageAdd() {
               backgroundColor: '#6b0f1aeb',
             }}
           >
-            <TestimonialAddForm
+            <TestimonialForm
               pageSlug={PageTypeValue.cms.homepage.pageSlug}
               pageName={PageTypeValue.cms.homepage.pageName}
             />

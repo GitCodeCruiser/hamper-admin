@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 
-import RedirectionEditForm from '../../components/redirection/RedirectionEditForm';
+import RedirectionForm from '../../components/redirection/RedirectionForm';
 
 import ErrorBoundary from '@/@core/components/error/ErrorBoundary';
 import PageLoader from '@/@core/components/others/PageLoader';
@@ -21,7 +21,7 @@ export default function RedirectionPageEdit({ redirectionId }: { redirectionId: 
               backgroundColor: '#6b0f1aeb',
             }}
           >
-            <RedirectionEditForm redirectionId={redirectionId} />
+            <RedirectionForm redirectionId={redirectionId} />
           </CommonCardBox>
         </Suspense>
       </ErrorBoundary>

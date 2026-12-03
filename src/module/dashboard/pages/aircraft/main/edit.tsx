@@ -8,7 +8,7 @@ import { Suspense } from 'react';
 import ErrorBoundary from '@/@core/components/error/ErrorBoundary';
 import PageLoader from '@/@core/components/others/PageLoader';
 import CommonCardBox from '@/components/SIngleComponent/CommonCardBox';
-import AircraftEditForm from '@/module/dashboard/components/aircraft/AircraftEditForm';
+import AircraftForm from '@/module/dashboard/components/aircraft/AircraftForm';
 import { PAGE_ROUTE } from '@/routes/index.route';
 import { DashboardHome } from '@/styles/StyledComponents/DashboardStyled/DashboardHomeStyled';
 import CustomButtonPrimary from '@/ui/CustomButtons/CustomButtonPrimary';
@@ -37,7 +37,7 @@ export default function AircraftPageEdit({ aircraftId }: Readonly<{ aircraftId: 
               backgroundColor: '#6b0f1aeb',
             }}
           >
-            <AircraftEditForm aircraftId={aircraftId} />
+            <AircraftForm aircraftId={aircraftId} />
           </CommonCardBox>
         </Suspense>
       </ErrorBoundary>

@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 
-import WhyHoganiAddForm from '../../components/why-hogani-flow/WhyHoganiAddForm';
+import WhyHoganiForm from '../../components/why-hogani-flow/WhyHoganiForm';
 
 import ErrorBoundary from '@/@core/components/error/ErrorBoundary';
 import PageLoader from '@/@core/components/others/PageLoader';
@@ -19,7 +19,7 @@ export default function WhyHoganiPageAdd() {
               backgroundColor: '#6b0f1aeb',
             }}
           >
-            <WhyHoganiAddForm />
+            <WhyHoganiForm />
           </CommonCardBox>
         </Suspense>
       </ErrorBoundary>

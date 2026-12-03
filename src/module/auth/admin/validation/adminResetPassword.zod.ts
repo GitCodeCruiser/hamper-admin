@@ -9,8 +9,8 @@ export const adminResetPasswordSchema = () => {
     .object({
       new_password: zod
         .string({
-          required_error: 'New password is required',
-          invalid_type_error: 'New password is required',
+          error: (issue) =>
+            issue.input === undefined ? 'New password is required' : 'New password is required',
         })
         .min(8, {
           message: validationText?.error?.passwordLength,
@@ -23,8 +23,10 @@ export const adminResetPasswordSchema = () => {
         }),
 
       confirm_password: zod.string({
-        required_error: 'Confirm password is required',
-        invalid_type_error: 'Confirm password is required',
+        error: (issue) =>
+          issue.input === undefined
+            ? 'Confirm password is required'
+            : 'Confirm password is required',
       }),
     })
     .refine((data) => data.new_password === data.confirm_password, {

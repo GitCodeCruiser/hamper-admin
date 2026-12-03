@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 
-import PartnershipAddForm from '../../components/partnerships/PartnershipAddForm';
+import PartnershipForm from '../../components/partnerships/PartnershipForm';
 
 import ErrorBoundary from '@/@core/components/error/ErrorBoundary';
 import PageLoader from '@/@core/components/others/PageLoader';
@@ -19,7 +19,7 @@ export default function PartnershipPageAdd() {
               backgroundColor: '#6b0f1aeb',
             }}
           >
-            <PartnershipAddForm slug="blog" />
+            <PartnershipForm slug="blog" />
           </CommonCardBox>
         </Suspense>
       </ErrorBoundary>

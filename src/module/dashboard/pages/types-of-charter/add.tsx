@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 
-import TypesOfCharterAddForm from '../../components/types-of-charter/TypesOfCharterAddForm';
+import TypesOfCharterForm from '../../components/types-of-charter/TypesOfCharterForm';
 
 import ErrorBoundary from '@/@core/components/error/ErrorBoundary';
 import PageLoader from '@/@core/components/others/PageLoader';
@@ -28,7 +28,7 @@ export default function TypesOfCharterPageAdd({
               backgroundColor: '#6b0f1aeb',
             }}
           >
-            <TypesOfCharterAddForm charterCatId={charterCatId} charterCatData={charterCatData} />
+            <TypesOfCharterForm charterCatId={charterCatId} charterCatData={charterCatData} />
           </CommonCardBox>
         </Suspense>
       </ErrorBoundary>

@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 
-import TravelOfferEditForm from '../../components/travel-offer/TravelOfferEditForm';
+import TravelOfferForm from '../../components/travel-offer/TravelOfferForm';
 
 import ErrorBoundary from '@/@core/components/error/ErrorBoundary';
 import PageLoader from '@/@core/components/others/PageLoader';
@@ -19,7 +19,7 @@ export default function TravelOfferPageEdit({ travelOfferId }: { travelOfferId: 
               backgroundColor: '#6b0f1aeb',
             }}
           >
-            <TravelOfferEditForm travelOfferId={travelOfferId} />
+            <TravelOfferForm travelOfferId={travelOfferId} />
           </CommonCardBox>
         </Suspense>
       </ErrorBoundary>

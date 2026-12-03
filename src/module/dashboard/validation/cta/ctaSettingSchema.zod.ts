@@ -5,8 +5,8 @@ import { IMAGE_ACCEPT } from '@/constant';
 const imageFieldSchema = (label: string) =>
   zod
     .union([zod.string(), zod.instanceof(File)], {
-      required_error: `${label} is required`,
-      invalid_type_error: `${label} is required`,
+      error: (issue) =>
+        issue.input === undefined ? `${label} is required` : `${label} is required`,
     })
     .refine((value) => value !== null && value !== '', { message: `${label} is required` })
     .refine(
@@ -29,8 +29,8 @@ export const ctaSettingSchema = () => {
     buttonText: zod.string().trim().min(1, { message: 'Button text is required' }),
     buttonUrl: zod
       .string({
-        required_error: 'Button URL is required',
-        invalid_type_error: 'Button URL is required',
+        error: (issue) =>
+          issue.input === undefined ? 'Button URL is required' : 'Button URL is required',
       })
       .trim()
       .min(1, { message: 'Button URL is required' }),

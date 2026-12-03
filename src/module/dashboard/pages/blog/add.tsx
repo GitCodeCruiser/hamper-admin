@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 
-import BlogAddForm from '../../components/blog/BlogAddForm';
+import BlogForm from '../../components/blog/BlogForm';
 
 import ErrorBoundary from '@/@core/components/error/ErrorBoundary';
 import PageLoader from '@/@core/components/others/PageLoader';
@@ -19,7 +19,7 @@ export default function BlogPageAdd() {
               backgroundColor: '#6b0f1aeb',
             }}
           >
-            <BlogAddForm slug="blog" />
+            <BlogForm slug="blog" />
           </CommonCardBox>
         </Suspense>
       </ErrorBoundary>

@@ -11,8 +11,8 @@ export const profileDetailsSchema = () => {
     lastName: zod.string().trim().min(1, { message: 'Last name is required' }),
     email: zod
       .string({
-        required_error: 'Email address is required',
-        invalid_type_error: 'Email address is required',
+        error: (issue) =>
+          issue.input === undefined ? 'Email address is required' : 'Email address is required',
       })
       .trim()
       .toLowerCase()
@@ -23,23 +23,22 @@ export const profileDetailsSchema = () => {
       }),
     phone: zod
       .string({
-        required_error: 'Phone is required',
-        invalid_type_error: 'Phone is required',
+        error: (issue) => (issue.input === undefined ? 'Phone is required' : 'Phone is required'),
       })
       .trim()
       .min(1, { message: 'Phone is required' }),
     countryCode: zod
       .string({
-        required_error: 'Country code is required',
-        invalid_type_error: 'Country code is required',
+        error: (issue) =>
+          issue.input === undefined ? 'Country code is required' : 'Country code is required',
       })
       .trim()
       .min(1, { message: 'Country code is required' }),
 
     imageFile: zod
       .union([zod.string(), zod.instanceof(File)], {
-        required_error: 'Profile image is required',
-        invalid_type_error: 'Profile image is required',
+        error: (issue) =>
+          issue.input === undefined ? 'Profile image is required' : 'Profile image is required',
       })
 
       // .preprocess(
@@ -93,8 +92,8 @@ export type TProfileDetailsSchemaType = zod.output<ReturnType<typeof profileDeta
 
 // imageFile: zod
 //   .union([zod.string(), zod.instanceof(File)], {
-//     required_error: 'Profile image is required',
-//     invalid_type_error: 'Profile image is required',
+//     error: (issue) => (issue.input === undefined ? 'Profile image is required' : undefined),
+//     error: (issue) => (issue.input === undefined ? undefined : 'Profile image is required'),
 //   })
 //   .refine(
 //     // imageFile: zod.union([zod.string(), zod.instanceof(File), zod.null(), zod.undefined()]).refine(

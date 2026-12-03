@@ -1,12 +1,13 @@
 import zod from 'zod';
 
 import { IMAGE_ACCEPT } from '@/constant';
+import { canonicalUrlSchema } from '@/utils/canonicalValidation';
 
 const imageFieldSchema = (label: string) =>
   zod
     .union([zod.string(), zod.instanceof(File)], {
-      required_error: `${label} is required`,
-      invalid_type_error: `${label} is required`,
+      error: (issue) =>
+        issue.input === undefined ? `${label} is required` : `${label} is required`,
     })
     .refine((value) => value !== null && value !== undefined && value !== '', {
       message: `${label} is required`,
@@ -45,7 +46,10 @@ export const routeAddSchema = () => {
 
       departureCountry: zod.string().trim().min(1, { message: 'Departure Country is required' }),
       departureCountryId: zod
-        .string({ required_error: 'Departure country is required' })
+        .string({
+          error: (issue) =>
+            issue.input === undefined ? 'Departure country is required' : undefined,
+        })
         .trim()
         .min(1, { message: 'Please select a valid departure country from the dropdown' }),
       departureCountrySlug: zod.string().trim().optional(),
@@ -58,7 +62,9 @@ export const routeAddSchema = () => {
 
       arrivalCountry: zod.string().trim().min(1, { message: 'Arrival Country is required' }),
       arrivalCountryId: zod
-        .string({ required_error: 'Arrival country is required' })
+        .string({
+          error: (issue) => (issue.input === undefined ? 'Arrival country is required' : undefined),
+        })
         .trim()
         .min(1, { message: 'Please select a valid arrival country from the dropdown' }),
       arrivalCountrySlug: zod.string().trim().optional(),
@@ -72,11 +78,7 @@ export const routeAddSchema = () => {
       metaTitle: zod.string().trim().min(1, { message: 'Meta title is required' }),
       metaDescription: zod.string().trim().min(1, { message: 'Meta description is required' }),
       metaKeywords: zod.string().trim().min(1, { message: 'Meta keywords is required' }),
-      canonicalTag: zod
-        .string()
-        .trim()
-        .url({ message: 'Please enter a valid URL' })
-        .min(1, { message: 'Canonical URL is required' }),
+      canonicalTag: canonicalUrlSchema(),
       openGraphTitle: zod.string().trim().min(1, { message: 'OG title is required' }),
       openGraphDescription: zod.string().trim().min(1, { message: 'OG description is required' }),
       openGraphImage: imageFieldSchema('OG image'),
@@ -88,7 +90,8 @@ export const routeAddSchema = () => {
       lastUpdatedAt: zod.string().optional(),
     })
     .refine(
-      (data) => !data.departureState || (!!data.departureStateId && data.departureStateId.length > 0),
+      (data) =>
+        !data.departureState || (!!data.departureStateId && data.departureStateId.length > 0),
       {
         message: 'Please select a valid departure state from the dropdown',
         path: ['departureState'],
@@ -145,7 +148,10 @@ export const routeEditSchema = () => {
 
       departureCountry: zod.string().trim().min(1, { message: 'Departure Country is required' }),
       departureCountryId: zod
-        .string({ required_error: 'Departure country is required' })
+        .string({
+          error: (issue) =>
+            issue.input === undefined ? 'Departure country is required' : undefined,
+        })
         .trim()
         .min(1, { message: 'Please select a valid departure country from the dropdown' }),
       departureCountrySlug: zod.string().trim().optional(),
@@ -158,7 +164,9 @@ export const routeEditSchema = () => {
 
       arrivalCountry: zod.string().trim().min(1, { message: 'Arrival Country is required' }),
       arrivalCountryId: zod
-        .string({ required_error: 'Arrival country is required' })
+        .string({
+          error: (issue) => (issue.input === undefined ? 'Arrival country is required' : undefined),
+        })
         .trim()
         .min(1, { message: 'Please select a valid arrival country from the dropdown' }),
       arrivalCountrySlug: zod.string().trim().optional(),
@@ -172,11 +180,7 @@ export const routeEditSchema = () => {
       metaTitle: zod.string().trim().min(1, { message: 'Meta title is required' }),
       metaDescription: zod.string().trim().min(1, { message: 'Meta description is required' }),
       metaKeywords: zod.string().trim().min(1, { message: 'Meta keywords is required' }),
-      canonicalTag: zod
-        .string()
-        .trim()
-        .url({ message: 'Please enter a valid URL' })
-        .min(1, { message: 'Canonical URL is required' }),
+      canonicalTag: canonicalUrlSchema(),
       openGraphTitle: zod.string().trim().min(1, { message: 'OG title is required' }),
       openGraphDescription: zod.string().trim().min(1, { message: 'OG description is required' }),
       openGraphImage: imageFieldSchema('OG image'),
@@ -188,7 +192,8 @@ export const routeEditSchema = () => {
       lastUpdatedAt: zod.string().optional(),
     })
     .refine(
-      (data) => !data.departureState || (!!data.departureStateId && data.departureStateId.length > 0),
+      (data) =>
+        !data.departureState || (!!data.departureStateId && data.departureStateId.length > 0),
       {
         message: 'Please select a valid departure state from the dropdown',
         path: ['departureState'],

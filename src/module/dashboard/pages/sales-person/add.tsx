@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 
-import SalesPersonAddForm from '../../components/sales-person/SalesPersonAddForm';
+import SalesPersonForm from '../../components/sales-person/SalesPersonForm';
 
 import ErrorBoundary from '@/@core/components/error/ErrorBoundary';
 import PageLoader from '@/@core/components/others/PageLoader';
@@ -19,7 +19,7 @@ export default function SalesPersonPageAdd() {
               backgroundColor: '#6b0f1aeb',
             }}
           >
-            <SalesPersonAddForm />
+            <SalesPersonForm />
           </CommonCardBox>
         </Suspense>
       </ErrorBoundary>

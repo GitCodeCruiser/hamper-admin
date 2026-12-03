@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 
-import WhyHoganiEditForm from '../../components/why-hogani-flow/WhyHoganiEditForm';
+import WhyHoganiForm from '../../components/why-hogani-flow/WhyHoganiForm';
 
 import ErrorBoundary from '@/@core/components/error/ErrorBoundary';
 import PageLoader from '@/@core/components/others/PageLoader';
@@ -23,7 +23,7 @@ export default function WhyHoganiPageEdit({ whyHoganiId }: Readonly<TWhyHoganiPa
               backgroundColor: '#6b0f1aeb',
             }}
           >
-            <WhyHoganiEditForm whyHoganiId={whyHoganiId} />
+            <WhyHoganiForm whyHoganiId={whyHoganiId} />
           </CommonCardBox>
         </Suspense>
       </ErrorBoundary>

@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 
-import TravelResourcesEditForm from '../../components/travel-resources-flow/TravelResourcesEditForm';
+import TravelResourcesForm from '../../components/travel-resources-flow/TravelResourcesForm';
 
 import ErrorBoundary from '@/@core/components/error/ErrorBoundary';
 import PageLoader from '@/@core/components/others/PageLoader';
@@ -25,7 +25,7 @@ export default function TravelResourcesPageEdit({
               backgroundColor: '#6b0f1aeb',
             }}
           >
-            <TravelResourcesEditForm travelResourcesId={travelResourcesId} />
+            <TravelResourcesForm travelResourcesId={travelResourcesId} />
           </CommonCardBox>
         </Suspense>
       </ErrorBoundary>

@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 
-import AircraftOptionsEditForm from '../../components/aircraft-options-flow/AircraftOptionsEditForm';
+import AircraftOptionsForm from '../../components/aircraft-options-flow/AircraftOptionsForm';
 
 import ErrorBoundary from '@/@core/components/error/ErrorBoundary';
 import PageLoader from '@/@core/components/others/PageLoader';
@@ -25,7 +25,7 @@ export default function AircraftOptionsPageEdit({
               backgroundColor: '#6b0f1aeb',
             }}
           >
-            <AircraftOptionsEditForm aircraftOptionsId={aircraftOptionsId} />
+            <AircraftOptionsForm aircraftOptionsId={aircraftOptionsId} />
           </CommonCardBox>
         </Suspense>
       </ErrorBoundary>

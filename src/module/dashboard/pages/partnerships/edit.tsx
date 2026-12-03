@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 
-import PartnershipEditForm from '../../components/partnerships/PartnershipEditForm';
+import PartnershipForm from '../../components/partnerships/PartnershipForm';
 
 import ErrorBoundary from '@/@core/components/error/ErrorBoundary';
 import PageLoader from '@/@core/components/others/PageLoader';
@@ -19,7 +19,7 @@ export default function PartnershipPageEdit({ partnershipId }: { partnershipId: 
               backgroundColor: '#6b0f1aeb',
             }}
           >
-            <PartnershipEditForm slug="blog" partnershipId={partnershipId} />
+            <PartnershipForm slug="blog" partnershipId={partnershipId} />
           </CommonCardBox>
         </Suspense>
       </ErrorBoundary>

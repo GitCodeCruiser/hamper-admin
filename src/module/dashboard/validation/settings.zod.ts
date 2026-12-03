@@ -8,8 +8,8 @@ export const settingsSchema = () => {
   return zod.object({
     email: zod
       .string({
-        required_error: 'Email address is required',
-        invalid_type_error: 'Email address is required',
+        error: (issue) =>
+          issue.input === undefined ? 'Email address is required' : 'Email address is required',
       })
       .trim()
       .toLowerCase()
@@ -24,8 +24,10 @@ export const settingsSchema = () => {
     brokerDisclaimer: zod.string().trim().min(1, { message: 'Broker Disclaimer is required' }),
     contactUsEmail: zod
       .string({
-        required_error: 'Contact Us Email is required',
-        invalid_type_error: 'Contact Us Email is required',
+        error: (issue) =>
+          issue.input === undefined
+            ? 'Contact Us Email is required'
+            : 'Contact Us Email is required',
       })
       .trim()
       .toLowerCase()
@@ -36,15 +38,19 @@ export const settingsSchema = () => {
       }),
     contactUsPhone: zod
       .string({
-        required_error: 'Contact Us Phone is required',
-        invalid_type_error: 'Contact Us Phone is required',
+        error: (issue) =>
+          issue.input === undefined
+            ? 'Contact Us Phone is required'
+            : 'Contact Us Phone is required',
       })
       .trim()
       .min(1, { message: 'Contact Us Phone is required' }),
     contactUsCountryCode: zod
       .string({
-        required_error: 'Contact Us Country Code is required',
-        invalid_type_error: 'Contact Us Country Code is required',
+        error: (issue) =>
+          issue.input === undefined
+            ? 'Contact Us Country Code is required'
+            : 'Contact Us Country Code is required',
       })
       .trim()
       .min(1, { message: 'Contact Us Country Code is required' }),
@@ -127,22 +133,24 @@ export const settingsSchema = () => {
       .optional(),
     aboutUsTitle: zod
       .string({
-        required_error: 'About Us Title is required',
-        invalid_type_error: 'About Us Title is required',
+        error: (issue) =>
+          issue.input === undefined ? 'About Us Title is required' : 'About Us Title is required',
       })
       .trim()
       .min(1, { message: 'About Us Title is required' }),
     aboutUsDescription: zod
       .string({
-        required_error: 'About Us Description is required',
-        invalid_type_error: 'About Us Description is required',
+        error: (issue) =>
+          issue.input === undefined
+            ? 'About Us Description is required'
+            : 'About Us Description is required',
       })
       .trim()
       .min(1, { message: 'About Us Description is required' }),
     aboutUsUrl: zod
       .string({
-        required_error: 'About Us URL is required',
-        invalid_type_error: 'About Us URL is required',
+        error: (issue) =>
+          issue.input === undefined ? 'About Us URL is required' : 'About Us URL is required',
       })
       .trim()
       .min(1, { message: 'About Us URL is required' })
@@ -151,22 +159,28 @@ export const settingsSchema = () => {
       }),
     compareAircraftTitle: zod
       .string({
-        required_error: 'Compare Aircraft Title is required',
-        invalid_type_error: 'Compare Aircraft Title is required',
+        error: (issue) =>
+          issue.input === undefined
+            ? 'Compare Aircraft Title is required'
+            : 'Compare Aircraft Title is required',
       })
       .trim()
       .min(1, { message: 'Compare Aircraft Title is required' }),
     compareAircraftDescription: zod
       .string({
-        required_error: 'Compare Aircraft Description is required',
-        invalid_type_error: 'Compare Aircraft Description is required',
+        error: (issue) =>
+          issue.input === undefined
+            ? 'Compare Aircraft Description is required'
+            : 'Compare Aircraft Description is required',
       })
       .trim()
       .min(1, { message: 'Compare Aircraft Description is required' }),
     compareAircraftUrl: zod
       .string({
-        required_error: 'Compare Aircraft URL is required',
-        invalid_type_error: 'Compare Aircraft URL is required',
+        error: (issue) =>
+          issue.input === undefined
+            ? 'Compare Aircraft URL is required'
+            : 'Compare Aircraft URL is required',
       })
       .trim()
       .min(1, { message: 'Compare Aircraft URL is required' })

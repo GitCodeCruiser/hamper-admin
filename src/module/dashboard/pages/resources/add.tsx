@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 
-import ResourcesAddForm from '../../components/resources/ResourcesAddForm';
+import ResourcesForm from '../../components/resources/ResourcesForm';
 
 import ErrorBoundary from '@/@core/components/error/ErrorBoundary';
 import PageLoader from '@/@core/components/others/PageLoader';
@@ -28,7 +28,7 @@ export default function ResourcesPageAdd({
               backgroundColor: '#6b0f1aeb',
             }}
           >
-            <ResourcesAddForm resourcesCatId={resourcesCatId} resourcesCatData={resourcesCatData} />
+            <ResourcesForm resourcesCatId={resourcesCatId} resourcesCatData={resourcesCatData} />
           </CommonCardBox>
         </Suspense>
       </ErrorBoundary>

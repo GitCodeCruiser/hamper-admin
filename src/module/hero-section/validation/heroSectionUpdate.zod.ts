@@ -5,8 +5,8 @@ import { IMAGE_ACCEPT, VIDEO_ACCEPT } from '@/constant';
 const imageFieldSchema = (label: string) =>
   zod
     .union([zod.string(), zod.instanceof(File)], {
-      required_error: `${label} is required`,
-      invalid_type_error: `${label} is required`,
+      error: (issue) =>
+        issue.input === undefined ? `${label} is required` : `${label} is required`,
     })
     .refine((value) => value !== null, { message: `${label} is required` })
     .refine(
@@ -21,7 +21,7 @@ const imageFieldSchema = (label: string) =>
 const videoFieldSchema = (label: string) =>
   zod
     .union([zod.string(), zod.instanceof(File)], {
-      invalid_type_error: `${label} is invalid`,
+      error: (issue) => (issue.input === undefined ? undefined : `${label} is invalid`),
     })
     .optional()
     .nullable()

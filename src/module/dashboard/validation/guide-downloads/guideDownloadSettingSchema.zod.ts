@@ -5,8 +5,8 @@ import { DOCUMENT_ACCEPT, IMAGE_ACCEPT } from '@/constant';
 const imageFieldSchema = (label: string) =>
   zod
     .union([zod.string(), zod.instanceof(File)], {
-      required_error: `${label} is required`,
-      invalid_type_error: `${label} is required`,
+      error: (issue) =>
+        issue.input === undefined ? `${label} is required` : `${label} is required`,
     })
     .refine((value) => value !== null && value !== '', { message: `${label} is required` })
     .refine(
@@ -21,8 +21,8 @@ const imageFieldSchema = (label: string) =>
 const documentFieldSchema = (label: string) =>
   zod
     .union([zod.string(), zod.instanceof(File)], {
-      required_error: `${label} is required`,
-      invalid_type_error: `${label} is required`,
+      error: (issue) =>
+        issue.input === undefined ? `${label} is required` : `${label} is required`,
     })
     .refine((value) => value !== null && value !== '', { message: `${label} is required` })
     .refine(

@@ -5,7 +5,8 @@ import { IMAGE_ACCEPT } from '@/constant';
 const imageFieldSchema = (label: string) =>
   zod
     .union([zod.string(), zod.instanceof(File)], {
-      invalid_type_error: `${label} must be a string or a File`,
+      error: (issue) =>
+        issue.input === undefined ? undefined : `${label} must be a string or a File`,
     })
     .optional()
     .nullable()

@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 
-import ResourcesEditForm from '../../components/resources/ResourcesEditForm';
+import ResourcesForm from '../../components/resources/ResourcesForm';
 
 import ErrorBoundary from '@/@core/components/error/ErrorBoundary';
 import PageLoader from '@/@core/components/others/PageLoader';
@@ -30,7 +30,7 @@ export default function ResourcesPageEdit({
               backgroundColor: '#6b0f1aeb',
             }}
           >
-            <ResourcesEditForm
+            <ResourcesForm
               resourcesId={resourcesId}
               resourcesCatId={resourcesCatId}
               resourcesCatData={resourcesCatData}

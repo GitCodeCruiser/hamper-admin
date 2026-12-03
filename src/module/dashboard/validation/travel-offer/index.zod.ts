@@ -5,7 +5,7 @@ const travelOfferBaseSchema = {
   sourceId: zod.string().trim().min(1, { message: 'Source location is required' }),
   destinationId: zod.string().trim().min(1, { message: 'Destination location is required' }),
   aircraftId: zod.string().trim().min(1, { message: 'Aircraft selection is required' }),
-  price: zod.coerce.number().positive({ message: 'Price must be greater than 0' }),
+  price: zod.coerce.number<number>().positive({ message: 'Price must be greater than 0' }),
   postedDate: zod
     .string()
     .trim()

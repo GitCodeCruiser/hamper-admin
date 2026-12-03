@@ -5,7 +5,7 @@ import { Suspense } from 'react';
 import ErrorBoundary from '@/@core/components/error/ErrorBoundary';
 import PageLoader from '@/@core/components/others/PageLoader';
 import CommonCardBox from '@/components/SIngleComponent/CommonCardBox';
-import ResourcesCatAddForm from '@/module/dashboard/components/resources/ResourcesCatAddForm';
+import ResourcesCatForm from '@/module/dashboard/components/resources/ResourcesCatForm';
 import { DashboardHome } from '@/styles/StyledComponents/DashboardStyled/DashboardHomeStyled';
 
 export default function ResourcesCategoryPageAdd() {
@@ -18,7 +18,7 @@ export default function ResourcesCategoryPageAdd() {
               backgroundColor: '#6b0f1aeb',
             }}
           >
-            <ResourcesCatAddForm />
+            <ResourcesCatForm />
           </CommonCardBox>
         </Suspense>
       </ErrorBoundary>

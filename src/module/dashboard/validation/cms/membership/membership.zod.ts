@@ -7,9 +7,9 @@ const planSubItemSchema = zod.object({
   title: zod.string().trim().min(1, { message: 'Plan title is required' }),
   subTitle: zod.string().trim().min(1, { message: 'Plan subtitle is required' }),
   redirectUrl: zod.string().trim().min(1, { message: 'Redirect URL is required' }),
-  price: zod.coerce.number().min(0, { message: 'Plan price must be a positive number' }),
+  price: zod.coerce.number<number>().min(0, { message: 'Plan price must be a positive number' }),
   // billingCycle: zod.string().trim().min(1, { message: 'Billing cycle is required' }),
-  // trialDays: zod.coerce.number().min(0, { message: 'Trial days must be a positive number' }),
+  // trialDays: zod.coerce.number<number>().min(0, { message: 'Trial days must be a positive number' }),
   imageUrl: imageFieldSchema('Image'),
   imageSize: zod.union([zod.string(), zod.number()]).optional().nullable(),
   features: zod

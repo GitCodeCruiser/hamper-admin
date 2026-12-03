@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 
-import TypesOfCharterEditForm from '../../components/types-of-charter/TypesOfCharterEditForm';
+import TypesOfCharterForm from '../../components/types-of-charter/TypesOfCharterForm';
 
 import ErrorBoundary from '@/@core/components/error/ErrorBoundary';
 import PageLoader from '@/@core/components/others/PageLoader';
@@ -30,7 +30,7 @@ export default function TypesOfCharterPageEdit({
               backgroundColor: '#6b0f1aeb',
             }}
           >
-            <TypesOfCharterEditForm
+            <TypesOfCharterForm
               charterId={charterId}
               charterCatId={charterCatId}
               charterCatData={charterCatData}
